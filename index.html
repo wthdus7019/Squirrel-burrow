@@ -1,419 +1,434 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>다람쥐 굴 열매 시뮬레이터</title>
-  <!-- Tailwind CSS -->
+  <title>다람쥐 아파트 저장고</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <!-- Google Fonts: Inter & Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
-    /* 기본 폰트 및 배경 설정 */
-    body {
-      font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      background-color: #FAF7F2; /* 따뜻한 크림 배경 */
-      color: #3D352E;
+    :root {
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F7F7F5;
+      --bg-hover: #EFEFED;
+      --border-hairline: #E9E9E7;
+      --text-primary: #37352F;
+      --text-secondary: #787774;
+      --notion-blue: #2383E2;
+      --notion-charcoal: #37352F;
+      --notion-red: #D44C47;
+      --notion-green: #0F7B6C;
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* 포대 쌓기 통통 튀는 애니메이션 */
-    @keyframes sackPopIn {
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 보관 박스 선반 안착 애니메이션 */
+    @keyframes boxSlideIn {
       0% {
-        transform: translateY(-28px) scale(0.4) rotate(-8deg);
+        transform: translateY(-10px) scale(0.84);
         opacity: 0;
       }
-      60% {
-        transform: translateY(4px) scale(1.12) rotate(3deg);
+      70% {
+        transform: translateY(1px) scale(1.03);
         opacity: 1;
-      }
-      82% {
-        transform: translateY(-3px) scale(0.96) rotate(-1deg);
       }
       100% {
-        transform: translateY(0) scale(1) rotate(0deg);
+        transform: translateY(0) scale(1);
         opacity: 1;
       }
     }
-
-    .sack-pop {
-      animation: sackPopIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .box-enter {
+      animation: boxSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* 유출 시 굴 흔들림 */
-    @keyframes burrowShake {
-      0%, 100% { transform: translateX(0); }
-      18% { transform: translateX(-6px) rotate(-0.4deg); }
-      36% { transform: translateX(6px) rotate(0.4deg); }
-      54% { transform: translateX(-4px); }
-      72% { transform: translateX(4px); }
-      88% { transform: translateX(-2px); }
-    }
-
-    .burrow-shake {
-      animation: burrowShake 0.42s ease-in-out;
-    }
-
-    /* 유출 시 포대가 밖으로 굴러떨어지는 애니메이션 */
-    @keyframes sackRollOut {
+    /* 보관 박스 반출(유출) 애니메이션 */
+    @keyframes boxLeakOut {
       0% {
-        transform: translate(0, 0) rotate(0deg) scale(1);
+        transform: translateX(0) scale(1);
         opacity: 1;
+      }
+      100% {
+        transform: translateX(18px) translateY(8px) scale(0.75);
+        opacity: 0;
+      }
+    }
+    .box-leak {
+      animation: boxLeakOut 0.32s ease-in forwards;
+    }
+
+    /* 유출 시 아파트 프레임 미세 흔들림 */
+    @keyframes aptShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-2.5px); }
+      80% { transform: translateX(2.5px); }
+    }
+    .apt-shake {
+      animation: aptShake 0.32s ease-in-out;
+    }
+
+    /* 유혹 방어 쉴드 펄스 */
+    @keyframes shieldPulse {
+      0% {
+        transform: scale(0.75);
+        opacity: 0;
       }
       35% {
-        transform: translate(38px, -18px) rotate(120deg) scale(0.95);
-        opacity: 1;
+        transform: scale(1.02);
+        opacity: 0.9;
       }
       100% {
-        transform: translate(110px, 65px) rotate(420deg) scale(0.5);
+        transform: scale(1.22);
         opacity: 0;
       }
     }
-
-    .sack-roll-out {
-      animation: sackRollOut 0.65s ease-in forwards;
-      pointer-events: none;
+    .shield-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shieldPulse 0.72s ease-out forwards;
     }
 
-    /* 다람쥐 기쁨 점프 */
-    @keyframes squirrelBounce {
-      0%, 100% { transform: translateY(0); }
-      40% { transform: translateY(-10px) scale(1.04); }
-      65% { transform: translateY(-2px); }
+    /* 토스트 페이드 */
+    @keyframes toastFade {
+      0% { transform: translate(-50%, 6px); opacity: 0; }
+      14% { transform: translate(-50%, 0); opacity: 1; }
+      84% { transform: translate(-50%, 0); opacity: 1; }
+      100% { transform: translate(-50%, -4px); opacity: 0; }
+    }
+    .toast-active {
+      animation: toastFade 1.8s ease forwards;
     }
 
-    .squirrel-bounce {
-      animation: squirrelBounce 0.45s ease-out;
+    .btn-flat {
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+    .btn-flat:active {
+      transform: scale(0.975);
     }
 
-    /* 유혹 방어 방패/반짝임 이펙트 */
-    @keyframes shieldPulse {
-      0% { transform: scale(0.6); opacity: 0; }
-      40% { transform: scale(1.08); opacity: 1; }
-      100% { transform: scale(1.22); opacity: 0; }
+    .minimal-scroll::-webkit-scrollbar {
+      width: 4px;
     }
-
-    .shield-active {
-      animation: shieldPulse 0.85s ease-out forwards;
-    }
-
-    @keyframes floatUpFade {
-      0% { transform: translate(-50%, 0) scale(0.9); opacity: 0; }
-      20% { transform: translate(-50%, -10px) scale(1); opacity: 1; }
-      80% { transform: translate(-50%, -22px) scale(1); opacity: 1; }
-      100% { transform: translate(-50%, -32px) scale(0.95); opacity: 0; }
-    }
-
-    .toast-float {
-      animation: floatUpFade 1.5s ease-out forwards;
-    }
-
-    /* 버튼 촉감 효과 */
-    .btn-press {
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
-    }
-    .btn-press:active {
-      transform: scale(0.96);
-    }
-
-    /* 커스텀 스크롤바 (로그 영역) */
-    .soft-scroll::-webkit-scrollbar {
-      width: 5px;
-    }
-    .soft-scroll::-webkit-scrollbar-track {
+    .minimal-scroll::-webkit-scrollbar-track {
       background: transparent;
     }
-    .soft-scroll::-webkit-scrollbar-thumb {
-      background: #E2D9CE;
+    .minimal-scroll::-webkit-scrollbar-thumb {
+      background: #E0DFDC;
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-2 sm:p-4">
+<body class="min-h-screen flex items-start sm:items-center justify-center p-2.5 sm:p-4 bg-[#FFFFFF]">
 
-  <!-- 메인 앱 카드 (노션 임베드에 맞춘 콤팩트 & 반응형 컨테이너) -->
-  <div class="w-full max-w-2xl bg-[#FFFDF9] border border-[#EAE1D5] rounded-3xl shadow-sm p-4 sm:p-6 relative overflow-hidden">
+  <!-- 노션 임베드 메인 카드 -->
+  <main class="w-full max-w-xl bg-[#FFFFFF] border border-[#E9E9E7] rounded-[10px] p-3.5 sm:p-5 relative">
 
-    <!-- 상단 헤더: 타이틀 & 오늘 날짜 / 목표 조절 -->
-    <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F0E8DD]">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-2xl bg-[#F4EAD9] flex items-center justify-center text-lg shadow-inner" aria-hidden="true">
-          🌰
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-[#3D352E] leading-tight tracking-tight">
-            다람쥐 굴 열매 시뮬레이터
+    <!-- 1. 헤더 -->
+    <header class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[#E9E9E7]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-[15px] sm:text-[16px] font-semibold tracking-[-0.015em] text-[#37352F] leading-snug">
+            다람쥐 아파트 저장고
           </h1>
-          <p id="todayLabel" class="text-xs text-[#8C7B6B] font-medium">오늘의 저장고</p>
+          <span class="text-[10px] font-medium text-[#787774] bg-[#F7F7F5] border border-[#E9E9E7] px-1.5 py-0.5 rounded-[4px]">
+            FLAT 204
+          </span>
         </div>
+        <p id="dateSubtitle" class="text-[12px] text-[#787774] mt-0.5">
+          오늘의 기록
+        </p>
       </div>
 
-      <!-- 목표 포대 수 +/- 컨트롤 -->
-      <div class="flex items-center gap-1.5 bg-[#F5EFE6] px-2.5 py-1.5 rounded-2xl border border-[#EAE1D5]">
-        <span class="text-xs font-semibold text-[#6E5F51] mr-1">목표</span>
-        <button id="goalMinusBtn" type="button" aria-label="목표 감소"
-          class="btn-press w-7 h-7 rounded-xl bg-white hover:bg-[#FAF6F0] border border-[#E5DACB] text-[#5C4E41] font-bold flex items-center justify-center text-sm shadow-sm">
-          −
-        </button>
-        <span id="goalValue" class="min-w-[3rem] text-center text-sm font-extrabold text-[#3D352E]">10포대</span>
-        <button id="goalPlusBtn" type="button" aria-label="목표 증가"
-          class="btn-press w-7 h-7 rounded-xl bg-white hover:bg-[#FAF6F0] border border-[#E5DACB] text-[#5C4E41] font-bold flex items-center justify-center text-sm shadow-sm">
-          +
+      <!-- 목표 설정 + 초기화 버튼 -->
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1 bg-[#F7F7F5] border border-[#E9E9E7] rounded-[6px] px-2 py-1">
+          <span class="text-[11px] font-medium text-[#787774] mr-0.5">오늘의 목표</span>
+          <button id="goalMinusBtn" type="button" aria-label="목표 감소"
+            class="btn-flat w-5 h-5 rounded-[4px] bg-white border border-[#E9E9E7] hover:bg-[#EFEFED] text-[#37352F] text-[12px] font-medium flex items-center justify-center leading-none">
+            −
+          </button>
+          <span id="goalValue" class="min-w-[1.6rem] text-center text-[12px] font-semibold text-[#37352F] tabular-nums">
+            12
+          </span>
+          <button id="goalPlusBtn" type="button" aria-label="목표 증가"
+            class="btn-flat w-5 h-5 rounded-[4px] bg-white border border-[#E9E9E7] hover:bg-[#EFEFED] text-[#37352F] text-[12px] font-medium flex items-center justify-center leading-none">
+            +
+          </button>
+        </div>
+        <button id="resetBtn" type="button" aria-label="오늘 기록 초기화" title="초기화"
+          class="btn-flat w-8 h-8 rounded-[6px] bg-[#F7F7F5] border border-[#E9E9E7] hover:bg-[#FDF2F2] hover:border-[#D44C47]/40 hover:text-[#D44C47] text-[#787774] flex items-center justify-center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
         </button>
       </div>
     </header>
 
-    <!-- 카테고리 탭: 전체 / 영어 / 음악·AI -->
-    <nav class="flex items-center justify-between gap-2 mt-3.5" aria-label="카테고리 선택">
-      <div class="inline-flex bg-[#F3ECE2] p-1 rounded-2xl border border-[#E9DFD2] w-full sm:w-auto">
-        <button data-tab="all" class="tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all">
+    <!-- 2. 필터 탭 & 컬러 범례 -->
+    <nav class="flex flex-wrap items-center justify-between gap-2 mt-3" aria-label="카테고리 필터">
+      <div class="inline-flex bg-[#F7F7F5] border border-[#E9E9E7] p-0.5 rounded-[6px] w-full sm:w-auto">
+        <button type="button" data-tab="all" class="tab-btn flex-1 sm:flex-none px-3 py-1 rounded-[4px] text-[12px] font-medium">
           전체
         </button>
-        <button data-tab="english" class="tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all">
-          영어
+        <button type="button" data-tab="english" class="tab-btn flex-1 sm:flex-none px-3 py-1 rounded-[4px] text-[12px] font-medium">
+          영어 (Aa)
         </button>
-        <button data-tab="music" class="tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all">
-          음악/AI
+        <button type="button" data-tab="music" class="tab-btn flex-1 sm:flex-none px-3 py-1 rounded-[4px] text-[12px] font-medium">
+          음악/AI (♪)
         </button>
       </div>
-      <div id="focusMinutesBadge" class="hidden sm:flex items-center gap-1 text-xs font-semibold text-[#5E7458] bg-[#EDF2EA] px-3 py-1.5 rounded-full">
-        <span>집중 누적</span>
-        <strong id="focusMinutesText">0분</strong>
+
+      <div class="flex items-center gap-3 text-[11px] font-medium text-[#787774] tabular-nums">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-[2px] bg-[#2383E2] inline-block"></span>
+          영어 <strong id="legendEn" class="text-[#37352F] font-semibold">0</strong>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-[2px] bg-[#37352F] inline-block"></span>
+          음악/AI <strong id="legendMu" class="text-[#37352F] font-semibold">0</strong>
+        </span>
       </div>
     </nav>
 
-    <!-- 핵심 시각화: 다람쥐 굴 단면도 (SVG) -->
-    <section class="relative mt-4 rounded-3xl overflow-hidden border border-[#E6DACB] bg-[#EBF1E8]" id="burrowCard">
-      <!-- 플로팅 격려/피드백 토스트 -->
-      <div id="floatingToast" class="hidden absolute left-1/2 top-12 z-20 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-md whitespace-nowrap"></div>
+    <!-- 3. 모던 아파트 단면도 SVG -->
+    <section class="relative mt-3" id="apartmentCard">
+      <!-- 인라인 토스트 -->
+      <div id="toast"
+        class="hidden absolute left-1/2 top-3 z-20 px-3 py-1 rounded-[5px] text-[11.5px] font-medium border shadow-sm whitespace-nowrap pointer-events-none">
+      </div>
 
-      <svg id="burrowSvg" viewBox="0 0 600 290" class="w-full h-auto block select-none" role="img" aria-label="아늑한 지하 다람쥐 굴과 열매 포대 저장고">
-        <defs>
-          <!-- 하늘 그라디언트 -->
-          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#E6EFE4" />
-            <stop offset="100%" stop-color="#F6F1E7" />
-          </linearGradient>
-          <!-- 흙 단면 그라디언트 -->
-          <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#C8A986" />
-            <stop offset="100%" stop-color="#A6825E" />
-          </linearGradient>
-          <!-- 굴 내부 따뜻한 그림자 -->
-          <linearGradient id="chamberGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#5E4532" />
-            <stop offset="100%" stop-color="#4A3525" />
-          </linearGradient>
-          <!-- 도토리 포대 앰버 그라디언트 -->
-          <linearGradient id="sackGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#E9B467" />
-            <stop offset="100%" stop-color="#C98336" />
-          </linearGradient>
-        </defs>
+      <div class="bg-[#F7F7F5] border border-[#E9E9E7] rounded-[8px] overflow-hidden">
+        <svg id="apartmentSvg" viewBox="0 0 600 246" class="w-full h-auto block select-none" role="img" aria-label="현대적인 미니멀 아파트 내부와 선반에 쌓인 보관 박스, 그리고 지오메트릭 다람쥐">
+          <defs>
+            <!-- 은은한 자연광 그라데이션 -->
+            <linearGradient id="windowGlow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#EAECEF" stop-opacity="0.55" />
+            </linearGradient>
+            <!-- 바닥재 톤 -->
+            <linearGradient id="floorTone" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#EFEFED" />
+              <stop offset="100%" stop-color="#E7E6E2" />
+            </linearGradient>
+            <!-- 다람쥐 웜 토프 톤 -->
+            <linearGradient id="sqTailGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7B736C" />
+              <stop offset="100%" stop-color="#5B5550" />
+            </linearGradient>
+          </defs>
 
-        <!-- 배경 하늘 -->
-        <rect x="0" y="0" width="600" height="82" fill="url(#skyGrad)" />
+          <!-- 벽면 배경 -->
+          <rect x="0" y="0" width="600" height="206" fill="#FFFFFF" />
 
-        <!-- 잔잔한 언덕 & 풀 -->
-        <path d="M0 78 Q120 62 240 76 T480 72 T600 78 L600 92 L0 92 Z" fill="#9BB08A" />
-        <path d="M0 84 Q150 76 300 84 T600 82 L600 100 L0 100 Z" fill="#859C74" />
+          <!-- 천장 몰딩 라인 -->
+          <line x1="0" y1="16" x2="600" y2="16" stroke="#E9E9E7" stroke-width="1" />
 
-        <!-- 작은 나무와 덤불 -->
-        <g opacity="0.9">
-          <rect x="66" y="42" width="12" height="36" rx="4" fill="#8C6A4A" />
-          <circle cx="72" cy="36" r="22" fill="#7D966E" />
-          <circle cx="56" cy="42" r="14" fill="#8EA67F" />
-          <circle cx="88" cy="43" r="13" fill="#6F8960" />
-        </g>
-        <g opacity="0.85">
-          <circle cx="520" cy="70" r="14" fill="#7D966E" />
-          <circle cx="536" cy="73" r="11" fill="#8EA67F" />
-        </g>
-
-        <!-- 흙 단면 전체 -->
-        <rect x="0" y="88" width="600" height="202" fill="url(#soilGrad)" />
-        <!-- 흙 질감 포인트 (돌멩이, 뿌리) -->
-        <g fill="#957250" opacity="0.35">
-          <ellipse cx="42" cy="145" rx="9" ry="5" />
-          <ellipse cx="556" cy="138" rx="11" ry="6" />
-          <ellipse cx="48" cy="235" rx="14" ry="7" />
-          <ellipse cx="548" cy="242" rx="10" ry="5" />
-          <circle cx="96" cy="258" r="4" />
-          <circle cx="496" cy="118" r="3.5" />
-        </g>
-
-        <!-- 지하로 이어지는 굴 입구 터널 -->
-        <path d="M465 80 C465 112, 420 128, 385 152 L430 165 C470 135, 505 115, 505 80 Z" fill="url(#chamberGrad)" />
-        <!-- 입구 아치 하이라이트 -->
-        <path d="M458 84 Q485 68 512 84" fill="none" stroke="#7A5B3E" stroke-width="5" stroke-linecap="round" />
-
-        <!-- 메인 다람쥐 굴 저장고 (아늑한 타원형 방) -->
-        <path d="M88 212 C88 136, 175 118, 300 118 C425 118, 495 142, 495 212 C495 256, 430 264, 300 264 C170 264, 88 256, 88 212 Z"
-              fill="url(#chamberGrad)" />
-        <!-- 굴 내부 바닥 짚/이끼 레이어 -->
-        <path d="M108 242 Q200 256 300 255 Q400 256 476 240 Q470 258 300 260 Q130 258 108 242 Z"
-              fill="#7A5C3D" opacity="0.65" />
-        <!-- 굴 안쪽 따뜻한 테두리 빛 -->
-        <path d="M98 212 C98 144, 180 126, 300 126 C420 126, 485 148, 485 212"
-              fill="none" stroke="#7B5E44" stroke-width="2" opacity="0.5" />
-
-        <!-- 굴 내부 작은 벽 조명(반딧불이/램프 느낌) -->
-        <circle cx="300" cy="134" r="18" fill="#FCE5A2" opacity="0.16" />
-        <circle cx="300" cy="134" r="6" fill="#FCE5A2" opacity="0.8" />
-        <line x1="300" y1="118" x2="300" y2="128" stroke="#3E2C1E" stroke-width="2" />
-
-        <!-- 열매 포대가 쌓이는 레이어 (JS에서 동적으로 채움) -->
-        <g id="sacksContainer"></g>
-
-        <!-- 유출 애니메이션 임시 레이어 -->
-        <g id="spillContainer"></g>
-
-        <!-- 귀여운 다람쥐 캐릭터 (오른쪽 아늑한 자리) -->
-        <g id="squirrelGroup" transform="translate(415, 200)">
-          <!-- 유혹 방어 방패/하트 이펙트 -->
-          <g id="shieldEffect" opacity="0">
-            <circle cx="0" cy="0" r="46" fill="#A6C49D" opacity="0.35" />
-            <circle cx="0" cy="0" r="38" fill="none" stroke="#D5EAD0" stroke-width="3.5" stroke-dasharray="8 6" />
-            <text x="-30" y="-26" font-size="16">✨</text>
-            <text x="18" y="-30" font-size="14">🛡️</text>
-            <text x="24" y="16" font-size="13">💚</text>
+          <!-- 왼쪽 대형 통창 (모던 아파트 채광) -->
+          <g>
+            <rect x="28" y="34" width="132" height="122" rx="2" fill="url(#windowGlow)" stroke="#D9D9D6" stroke-width="1.5" />
+            <!-- 창틀 분할 -->
+            <line x1="94" y1="34" x2="94" y2="156" stroke="#D9D9D6" stroke-width="1.2" />
+            <line x1="28" y1="114" x2="160" y2="114" stroke="#E4E4E1" stroke-width="1" />
+            <!-- 사선 자연광 레이어 -->
+            <polygon points="34,34 86,34 156,206 102,206" fill="#F1F3F5" opacity="0.45" />
+            <polygon points="98,34 128,34 196,206 164,206" fill="#F1F3F5" opacity="0.3" />
+            <!-- 창문 아래 얇은 실(Sill) -->
+            <line x1="22" y1="156" x2="166" y2="156" stroke="#C9C9C5" stroke-width="2" stroke-linecap="round" />
           </g>
 
-          <!-- 꼬리 -->
-          <path d="M12 18 C36 22, 52 -4, 34 -24 C22 -36, 6 -24, 16 -8 C22 2, 16 10, 8 12 Z"
-                fill="#C47438" stroke="#9E5724" stroke-width="1.5" />
-          <path d="M26 -14 C34 -8, 30 8, 18 14" fill="none" stroke="#E8A464" stroke-width="3" stroke-linecap="round" opacity="0.7" />
-
-          <!-- 몸통 -->
-          <ellipse cx="0" cy="18" rx="18" ry="21" fill="#D68646" />
-          <ellipse cx="-4" cy="20" rx="10" ry="14" fill="#F6DFC2" />
-
-          <!-- 귀 -->
-          <ellipse cx="-10" cy="-16" rx="5.5" ry="9" fill="#C47438" transform="rotate(-12 -10 -16)" />
-          <ellipse cx="-9" cy="-16" rx="2.8" ry="5" fill="#F1C4A0" transform="rotate(-12 -9 -16)" />
-          <ellipse cx="6" cy="-17" rx="5.5" ry="9" fill="#C47438" transform="rotate(14 6 -17)" />
-          <ellipse cx="6" cy="-17" rx="2.8" ry="5" fill="#F1C4A0" transform="rotate(14 6 -17)" />
-
-          <!-- 머리 -->
-          <circle cx="-2" cy="-2" r="16" fill="#D68646" />
-          <!-- 볼터치 -->
-          <ellipse cx="-11" cy="2" rx="4" ry="2.6" fill="#EB9E7D" opacity="0.7" />
-          <ellipse cx="7" cy="2" rx="4" ry="2.6" fill="#EB9E7D" opacity="0.7" />
-          <!-- 눈 -->
-          <circle cx="-7" cy="-4" r="2.6" fill="#2E2219" />
-          <circle cx="-8" cy="-5" r="0.9" fill="#FFFFFF" />
-          <circle cx="4" cy="-4" r="2.6" fill="#2E2219" />
-          <circle cx="3" cy="-5" r="0.9" fill="#FFFFFF" />
-          <!-- 코 & 입 -->
-          <circle cx="-2" cy="1" r="2" fill="#4A3222" />
-          <path d="M-5 4 Q-2 7 1 4" fill="none" stroke="#4A3222" stroke-width="1.3" stroke-linecap="round" />
-
-          <!-- 품에 안은 작은 도토리 -->
-          <g transform="translate(-12, 16) rotate(-18)">
-            <ellipse cx="0" cy="4" rx="5.5" ry="6.5" fill="#C8823B" />
-            <path d="M-6 1 Q0 -4 6 1 Z" fill="#6E4627" />
+          <!-- 천장 팬던트 조명 (미니멀 라인 아트) -->
+          <g>
+            <line x1="118" y1="16" x2="118" y2="58" stroke="#A6A5A0" stroke-width="1.1" />
+            <path d="M100 68 C100 58, 136 58, 136 68 Z" fill="#37352F" />
+            <line x1="98" y1="68" x2="138" y2="68" stroke="#37352F" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="118" cy="70" r="3" fill="#E8E4D9" />
           </g>
-        </g>
 
-        <!-- 굴 왼쪽 상단 상태 라벨 -->
-        <g transform="translate(20, 20)">
-          <rect x="0" y="0" width="136" height="28" rx="14" fill="#FFFDF9" opacity="0.88" />
-          <text id="burrowStatusText" x="14" y="18.5" font-size="11.5" font-weight="700" fill="#4D4238">
-            저장률 0% · 0/10
+          <!-- 미니멀 화분 (창가 옆) -->
+          <g transform="translate(52, 166)">
+            <!-- 줄기와 잎 -->
+            <path d="M10 18 L10 -6" stroke="#6E786E" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M10 6 C2 2, -2 -6, 3 -12 C9 -8, 11 0, 10 6 Z" fill="#8C968B" />
+            <path d="M10 2 C18 -2, 22 -10, 17 -16 C11 -12, 9 -4, 10 2 Z" fill="#6E786E" />
+            <path d="M10 -4 C7 -12, 10 -20, 13 -22 C15 -16, 13 -8, 10 -4 Z" fill="#A0A99F" />
+            <!-- 세라믹 화분 -->
+            <polygon points="-1,18 21,18 18,40 2,40" fill="#E7E6E2" stroke="#C9C9C5" stroke-width="1.2" />
+            <line x1="-2" y1="18" x2="22" y2="18" stroke="#B8B7B2" stroke-width="1.6" stroke-linecap="round" />
+          </g>
+
+          <!-- 중앙 빌트인 그리드 선반 (수납장 / 팬트리 월) -->
+          <g id="shelvingUnit">
+            <!-- 선반 외곽 프레임 -->
+            <rect x="200" y="42" width="236" height="164" rx="3" fill="#FAF9F7" stroke="#37352F" stroke-width="1.6" />
+            <!-- 수평 선반 칸 (4행) -->
+            <line x1="200" y1="83" x2="436" y2="83" stroke="#E0DFDC" stroke-width="1.5" />
+            <line x1="200" y1="124" x2="436" y2="124" stroke="#E0DFDC" stroke-width="1.5" />
+            <line x1="200" y1="165" x2="436" y2="165" stroke="#E0DFDC" stroke-width="1.5" />
+            <!-- 수직 분할선 (6열) -->
+            <line x1="239.3" y1="42" x2="239.3" y2="206" stroke="#ECECE9" stroke-width="1" />
+            <line x1="278.6" y1="42" x2="278.6" y2="206" stroke="#ECECE9" stroke-width="1" />
+            <line x1="318" y1="42" x2="318" y2="206" stroke="#ECECE9" stroke-width="1" />
+            <line x1="357.3" y1="42" x2="357.3" y2="206" stroke="#ECECE9" stroke-width="1" />
+            <line x1="396.6" y1="42" x2="396.6" y2="206" stroke="#ECECE9" stroke-width="1" />
+            <!-- 선반 상단 미니멀 라벨 -->
+            <text x="200" y="34" font-size="9.5" font-weight="600" fill="#9B9A97" letter-spacing="0.06em">STORAGE WALL · 01</text>
+          </g>
+
+          <!-- 동적 보관 박스 레이어 -->
+          <g id="boxesLayer"></g>
+          <!-- 반출(유출) 애니메이션 임시 레이어 -->
+          <g id="leakLayer"></g>
+
+          <!-- 오른쪽 사이드 슬림 플로어 램프 -->
+          <g transform="translate(556, 52)">
+            <line x1="0" y1="18" x2="0" y2="154" stroke="#B9B8B4" stroke-width="1.3" />
+            <line x1="-14" y1="154" x2="14" y2="154" stroke="#9A9994" stroke-width="2" stroke-linecap="round" />
+            <polygon points="-13,18 13,18 9,0 -9,0" fill="#F7F7F5" stroke="#9A9994" stroke-width="1.2" />
+          </g>
+
+          <!-- 미니멀 지오메트릭 다람쥐 실루엣 (선반 우측에 차분히 앉은 모습) -->
+          <g id="squirrelGroup" transform="translate(490, 148)">
+            <!-- 유혹 방어 펄스 링 -->
+            <g id="shieldPulseGroup" opacity="0">
+              <circle cx="-4" cy="14" r="40" fill="none" stroke="#0F7B6C" stroke-width="1.8" stroke-dasharray="5 4" />
+              <circle cx="-4" cy="14" r="30" fill="#0F7B6C" opacity="0.08" />
+              <text x="24" y="-14" font-size="11" fill="#0F7B6C" font-weight="600">✦</text>
+              <text x="-34" y="-12" font-size="9" fill="#0F7B6C" font-weight="600">✦</text>
+            </g>
+
+            <!-- 모던 지오메트릭 꼬리 -->
+            <path d="M8 42 C34 40, 42 12, 28 -8 C20 -18, 8 -14, 10 -2 C12 10, 14 20, 4 28 Z" fill="url(#sqTailGrad)" />
+            <!-- 몸통 (차분한 차콜-토프) -->
+            <path d="M-12 58 L-10 26 C-10 12, 4 12, 10 24 L14 58 Z" fill="#46423E" />
+            <!-- 가슴 면(밝은 포인트) -->
+            <path d="M-10 30 C-4 28, 0 36, -2 58 L-11 58 Z" fill="#8E8780" opacity="0.55" />
+            <!-- 머리 -->
+            <path d="M-14 14 C-14 2, -4 -4, 6 2 C12 6, 12 16, 4 22 L-10 22 Z" fill="#5A544F" />
+            <!-- 귀 (샤프한 기하학) -->
+            <polygon points="-4,-1 -1,-12 4,-2" fill="#46423E" />
+            <polygon points="3,0 8,-10 10,2" fill="#5A544F" />
+            <!-- 미니멀 눈 & 코 -->
+            <circle cx="-6" cy="10" r="1.7" fill="#FFFFFF" />
+            <circle cx="-13" cy="13.5" r="1.6" fill="#2E2C29" />
+            <!-- 발(접지감) -->
+            <path d="M-16 58 L14 58" stroke="#37352F" stroke-width="2" stroke-linecap="round" />
+          </g>
+
+          <!-- 아파트 바닥 라인 -->
+          <rect x="0" y="206" width="600" height="40" fill="url(#floorTone)" />
+          <line x1="0" y1="206" x2="600" y2="206" stroke="#37352F" stroke-width="1.4" />
+          <!-- 은은한 마루 패턴선 -->
+          <line x1="0" y1="224" x2="600" y2="224" stroke="#DEDDD8" stroke-width="0.9" />
+          <line x1="120" y1="206" x2="108" y2="224" stroke="#DEDDD8" stroke-width="0.9" />
+          <line x1="280" y1="206" x2="274" y2="224" stroke="#DEDDD8" stroke-width="0.9" />
+          <line x1="450" y1="206" x2="458" y2="224" stroke="#DEDDD8" stroke-width="0.9" />
+          <line x1="200" y1="224" x2="190" y2="246" stroke="#DEDDD8" stroke-width="0.9" />
+          <line x1="390" y1="224" x2="398" y2="246" stroke="#DEDDD8" stroke-width="0.9" />
+
+          <!-- 우측 하단 작은 방 상태 캡션 -->
+          <text id="svgStatusText" x="572" y="232" text-anchor="end" font-size="10.5" font-weight="600" fill="#787774">
+            0 / 12 저장됨 (0%)
           </text>
-        </g>
-      </svg>
-    </section>
+        </svg>
+      </div>
 
-    <!-- 진행 바 -->
-    <section class="mt-3.5">
-      <div class="flex items-center justify-between text-xs font-semibold text-[#6E5F51] mb-1.5">
-        <span id="progressCategoryLabel">전체 목표 달성률</span>
-        <span id="progressPercentText" class="text-[#5E7458] font-bold">0% (0 / 10포대)</span>
+      <!-- 4. 듀얼 컬러 진행 바 -->
+      <div class="mt-3 w-full h-1.5 bg-[#E9E9E7] rounded-full overflow-hidden flex">
+        <div id="barEn" class="h-full bg-[#2383E2] transition-all duration-300 ease-out" style="width: 0%;"></div>
+        <div id="barMu" class="h-full bg-[#37352F] transition-all duration-300 ease-out" style="width: 0%;"></div>
       </div>
-      <div class="w-full h-3 bg-[#EFE7DC] rounded-full overflow-hidden border border-[#E5DACB]">
-        <div id="progressBarFill"
-             class="h-full bg-[#7A9472] rounded-full transition-all duration-500 ease-out"
-             style="width: 0%;"></div>
-      </div>
-    </section>
 
-    <!-- 실시간 지표 카드 3종 -->
-    <section class="grid grid-cols-3 gap-2 sm:gap-3 mt-3.5">
-      <div class="bg-[#F9F4EC] border border-[#EAE0D2] rounded-2xl p-2.5 sm:p-3 text-center">
-        <p class="text-[11px] sm:text-xs font-semibold text-[#85725F]">순보관 포대</p>
-        <p id="statNet" class="text-xl sm:text-2xl font-extrabold text-[#B8732C] mt-0.5 leading-tight">0</p>
-        <p id="statNetSub" class="text-[10px] text-[#9A8978] mt-0.5">채움 0개</p>
-      </div>
-      <div class="bg-[#FBF3F1] border border-[#F0DCD6] rounded-2xl p-2.5 sm:p-3 text-center">
-        <p class="text-[11px] sm:text-xs font-semibold text-[#9C665B]">유출된 포대</p>
-        <p id="statSpilled" class="text-xl sm:text-2xl font-extrabold text-[#C25C4A] mt-0.5 leading-tight">0</p>
-        <p class="text-[10px] text-[#AE8279] mt-0.5">쇼츠·딴생각</p>
-      </div>
-      <div class="bg-[#F1F6EF] border border-[#DCE8D7] rounded-2xl p-2.5 sm:p-3 text-center">
-        <p class="text-[11px] sm:text-xs font-semibold text-[#5E7858]">유혹 방어</p>
-        <p id="statDefended" class="text-xl sm:text-2xl font-extrabold text-[#4E7446] mt-0.5 leading-tight">0</p>
-        <p class="text-[10px] text-[#7A9474] mt-0.5">열려다 닫음</p>
+      <!-- 요약 카운터 3종 -->
+      <div class="mt-2.5 grid grid-cols-3 gap-2">
+        <div class="bg-[#F7F7F5] border border-[#E9E9E7] rounded-[6px] py-2 px-2.5 flex items-baseline justify-between">
+          <span class="text-[11px] font-medium text-[#787774]">순수 저장</span>
+          <span id="statNet" class="text-[14px] font-semibold text-[#37352F] tabular-nums">0</span>
+        </div>
+        <div class="bg-[#F7F7F5] border border-[#E9E9E7] rounded-[6px] py-2 px-2.5 flex items-baseline justify-between">
+          <span class="text-[11px] font-medium text-[#787774]">유출</span>
+          <span id="statLeaked" class="text-[14px] font-semibold text-[#D44C47] tabular-nums">0</span>
+        </div>
+        <div class="bg-[#F7F7F5] border border-[#E9E9E7] rounded-[6px] py-2 px-2.5 flex items-baseline justify-between">
+          <span class="text-[11px] font-medium text-[#787774]">방어</span>
+          <span id="statDefended" class="text-[14px] font-semibold text-[#0F7B6C] tabular-nums">0</span>
+        </div>
       </div>
     </section>
 
-    <!-- 메인 액션 버튼 3개 -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-4">
-      <button id="addSackBtn" type="button"
-        class="btn-press flex sm:flex-col items-center justify-center gap-2 sm:gap-1 py-3 px-4 rounded-2xl bg-[#D68B3A] hover:bg-[#C67C2E] text-white font-bold shadow-sm border border-[#B97226]">
-        <span class="text-lg leading-none">🎒</span>
-        <span class="text-sm">+1 포대 채우기</span>
-        <span class="hidden sm:inline text-[11px] font-medium opacity-90">25분 집중 완료</span>
-      </button>
-
-      <button id="spillSackBtn" type="button"
-        class="btn-press flex sm:flex-col items-center justify-center gap-2 sm:gap-1 py-3 px-4 rounded-2xl bg-[#FFF6F4] hover:bg-[#FDECE8] text-[#B84F3E] font-bold shadow-sm border border-[#EBC7BF]">
-        <span class="text-lg leading-none">💨</span>
-        <span class="text-sm">-1 유출됨</span>
-        <span class="hidden sm:inline text-[11px] font-medium opacity-80">쇼츠·뉴스·딴생각</span>
-      </button>
-
-      <button id="defendBtn" type="button"
-        class="btn-press flex sm:flex-col items-center justify-center gap-2 sm:gap-1 py-3 px-4 rounded-2xl bg-[#EEF4EC] hover:bg-[#E2EDE0] text-[#45673E] font-bold shadow-sm border border-[#C9DBC4]">
-        <span class="text-lg leading-none">🛡️</span>
-        <span class="text-sm">유혹 방어!</span>
-        <span class="hidden sm:inline text-[11px] font-medium opacity-85">열려다 닫음</span>
-      </button>
-    </section>
-
-    <!-- 하단 최근 기록 로그 & 초기화 버튼 -->
-    <footer class="mt-4 pt-3.5 border-t border-[#F0E8DD]">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xs font-bold text-[#6E5F51]">최근 기록 (최대 5개)</h2>
-        <button id="resetBtn" type="button"
-          class="btn-press text-[11px] font-semibold text-[#9A8978] hover:text-[#B84F3E] px-2.5 py-1 rounded-xl hover:bg-[#FBEFEE] transition-colors">
-          초기화
+    <!-- 5. 원탭 액션 버튼 -->
+    <section class="mt-3.5 pt-3.5 border-t border-[#E9E9E7] space-y-2">
+      <div class="grid grid-cols-2 gap-2">
+        <button id="addEnBtn" type="button"
+          class="btn-flat py-2.5 px-3 rounded-[6px] bg-[#2383E2] hover:bg-[#1B6EC2] text-white text-[13px] font-medium border border-[#2383E2] flex items-center justify-center gap-1.5">
+          <span>+1 영어</span>
+          <span class="text-[11px] opacity-85 font-semibold">(Aa)</span>
+        </button>
+        <button id="addMuBtn" type="button"
+          class="btn-flat py-2.5 px-3 rounded-[6px] bg-[#37352F] hover:bg-[#272521] text-white text-[13px] font-medium border border-[#37352F] flex items-center justify-center gap-1.5">
+          <span>+1 음악/AI</span>
+          <span class="text-[11px] opacity-85 font-semibold">(♪)</span>
         </button>
       </div>
-      <ul id="logList" class="space-y-1.5 max-h-36 overflow-y-auto soft-scroll pr-1">
-        <!-- JS에서 로그 항목 렌더링 -->
-      </ul>
-    </footer>
-  </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="leakBtn" type="button"
+          class="btn-flat py-2 px-3 rounded-[6px] bg-white hover:bg-[#FDF2F2] hover:border-[#D44C47]/60 hover:text-[#D44C47] text-[#787774] text-[12px] font-medium border border-[#E9E9E7]">
+          −1 유출
+        </button>
+        <button id="defendBtn" type="button"
+          class="btn-flat py-2 px-3 rounded-[6px] bg-white hover:bg-[#F1F8F6] hover:border-[#0F7B6C]/50 hover:text-[#0F7B6C] text-[#37352F] text-[12px] font-medium border border-[#E9E9E7]">
+          유혹 방어
+        </button>
+      </div>
+    </section>
 
-  <!-- 실수 방지용 초기화 확인 모달 (alert/confirm 대체) -->
-  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-[#2E2620]/40 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-[#FFFDF9] border border-[#E6DACB] rounded-3xl shadow-xl p-5 text-center">
-      <div class="text-3xl mb-2">🐿️</div>
-      <h3 class="text-base font-extrabold text-[#3D352E]">오늘 기록을 초기화할까요?</h3>
-      <p id="resetModalDesc" class="text-xs text-[#7D6E60] mt-1.5 leading-relaxed">
-        현재 선택된 탭의 포대·유출·방어 기록이 모두 비워집니다.
+    <!-- 6. 최근 활동 로그 (최근 5개) -->
+    <section class="mt-3.5 pt-3 border-t border-[#E9E9E7]">
+      <div class="flex items-center justify-between mb-1.5">
+        <h2 class="text-[11px] font-semibold tracking-[0.03em] text-[#787774]">
+          최근 기록
+        </h2>
+        <span id="percentCaption" class="text-[11px] font-medium text-[#787774] tabular-nums">
+          달성률 0%
+        </span>
+      </div>
+      <ul id="logList" class="space-y-1 max-h-[144px] overflow-y-auto minimal-scroll"></ul>
+    </section>
+  </main>
+
+  <!-- 초기화 확인 모달 -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-[#37352F]/25 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white border border-[#E9E9E7] rounded-[10px] p-4 shadow-sm">
+      <h3 class="text-[14px] font-semibold text-[#37352F]">오늘 기록을 초기화할까요?</h3>
+      <p id="resetModalDesc" class="text-[12px] text-[#787774] mt-1 leading-relaxed">
+        선반에 쌓인 박스 및 유출·방어 기록이 삭제됩니다.
       </p>
       <div class="grid grid-cols-2 gap-2 mt-4">
         <button id="cancelResetBtn" type="button"
-          class="btn-press py-2.5 rounded-2xl bg-[#F3ECE2] hover:bg-[#EAE1D5] text-[#5C4E41] text-sm font-bold">
+          class="btn-flat py-1.5 rounded-[6px] bg-[#F7F7F5] hover:bg-[#EFEFED] border border-[#E9E9E7] text-[#37352F] text-[12px] font-medium">
           취소
         </button>
         <button id="confirmResetBtn" type="button"
-          class="btn-press py-2.5 rounded-2xl bg-[#C25C4A] hover:bg-[#AF4E3D] text-white text-sm font-bold">
+          class="btn-flat py-1.5 rounded-[6px] bg-[#D44C47] hover:bg-[#BD3E3A] border border-[#D44C47] text-white text-[12px] font-medium">
           초기화
         </button>
       </div>
@@ -422,83 +437,82 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'squirrel_burrow_simulator_v1';
+      const STORAGE_KEY = 'squirrel_apartment_minimal_v1';
+      const MAX_VISIBLE_SHELF_SLOTS = 24; // 6열 × 4행
 
-      // 격려 문구 목록 (유혹 방어 시 랜덤 표시)
-      const DEFEND_MESSAGES = [
-        '나이스 방어! 도토리를 지켜냈어 ✨',
-        '딱 닫았어! 다람쥐가 엄지 척!',
-        '지금 이 1초가 1시간을 살렸어 🛡️',
-        '굴이 안전하게 유지되고 있어 💚',
-        '작심삼일? 오늘은 내가 이겼어!'
-      ];
-
-      const TAB_LABELS = {
-        all: '전체',
-        english: '영어',
-        music: '음악/AI'
+      const CAT_META = {
+        english: {
+          label: '영어',
+          symbol: 'Aa',
+          fill: '#2383E2',
+          stroke: '#1B6EC2',
+          badgeBg: 'bg-[#EEF5FC]',
+          badgeText: 'text-[#2383E2]'
+        },
+        music: {
+          label: '음악/AI',
+          symbol: '♪',
+          fill: '#37352F',
+          stroke: '#25231F',
+          badgeBg: 'bg-[#EFEFED]',
+          badgeText: 'text-[#37352F]'
+        }
       };
 
-      // 오늘 날짜 키 (YYYY-MM-DD)
+      const DEFEND_TOASTS = [
+        '유혹을 잘 방어했습니다.',
+        '선반이 안전하게 유지되었습니다.',
+        '지금의 선택이 집중을 지켜냈습니다.',
+        '방어 +1 · 좋은 흐름입니다.'
+      ];
+
       function getTodayKey() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
 
-      // 한국어 날짜 표시
       function getTodayDisplay() {
-        const now = new Date();
+        const d = new Date();
         const days = ['일', '월', '화', '수', '목', '금', '토'];
-        return `${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]}) 저장고`;
+        return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
       }
 
-      // 현재 시간 HH:MM
       function getTimeStamp() {
-        const now = new Date();
-        return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       }
 
-      // 기본 상태 생성
       function createDefaultState() {
         return {
           date: getTodayKey(),
-          activeTab: 'all',
-          goal: 10,
-          categories: {
-            english: { added: 0, spilled: 0, defended: 0 },
-            music: { added: 0, spilled: 0, defended: 0 },
-            general: { added: 0, spilled: 0, defended: 0 } // '전체' 탭에서 직접 누른 경우
-          },
-          logs: []
+          activeTab: 'all', // 'all' | 'english' | 'music'
+          goal: 12,
+          boxes: [], // [{ type: 'english' | 'music', time: 'HH:MM' }]
+          leaked: 0,
+          defended: 0,
+          logs: [] // [{ time, type, action, text }]
         };
       }
 
-      // 상태 로드 (localStorage)
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return createDefaultState();
           const parsed = JSON.parse(raw);
-          // 날짜가 바뀌었으면 goal은 유지하고 오늘 카운트만 새로 시작
           if (parsed.date !== getTodayKey()) {
             const fresh = createDefaultState();
-            fresh.goal = Math.max(1, Number(parsed.goal) || 10);
+            fresh.goal = Math.max(1, Number(parsed.goal) || 12);
             return fresh;
           }
           return {
             ...createDefaultState(),
             ...parsed,
-            categories: {
-              english: { added: 0, spilled: 0, defended: 0, ...(parsed.categories?.english || {}) },
-              music: { added: 0, spilled: 0, defended: 0, ...(parsed.categories?.music || {}) },
-              general: { added: 0, spilled: 0, defended: 0, ...(parsed.categories?.general || {}) }
-            },
+            boxes: Array.isArray(parsed.boxes)
+              ? parsed.boxes.filter((b) => b && (b.type === 'english' || b.type === 'music'))
+              : [],
             logs: Array.isArray(parsed.logs) ? parsed.logs : []
           };
-        } catch (e) {
+        } catch (err) {
           return createDefaultState();
         }
       }
@@ -506,276 +520,321 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          // 저장 공간 제한 등 예외 무시
-        }
+        } catch (err) {}
       }
 
       let state = loadState();
       let toastTimer = null;
+      let isAnimatingLeak = false;
 
-      // 현재 탭 기준 집계 계산
-      function getCurrentStats() {
-        if (state.activeTab === 'all') {
-          const c = state.categories;
-          const added = c.english.added + c.music.added + c.general.added;
-          const spilled = c.english.spilled + c.music.spilled + c.general.spilled;
-          const defended = c.english.defended + c.music.defended + c.general.defended;
-          return {
-            added,
-            spilled,
-            defended,
-            net: Math.max(0, added - spilled)
-          };
-        }
-        const cat = state.categories[state.activeTab];
-        return {
-          added: cat.added,
-          spilled: cat.spilled,
-          defended: cat.defended,
-          net: Math.max(0, cat.added - cat.spilled)
-        };
-      }
+      // DOM 참조
+      const dateSubtitle = document.getElementById('dateSubtitle');
+      const goalValue = document.getElementById('goalValue');
+      const legendEn = document.getElementById('legendEn');
+      const legendMu = document.getElementById('legendMu');
+      const apartmentCard = document.getElementById('apartmentCard');
+      const boxesLayer = document.getElementById('boxesLayer');
+      const leakLayer = document.getElementById('leakLayer');
+      const shieldPulseGroup = document.getElementById('shieldPulseGroup');
+      const svgStatusText = document.getElementById('svgStatusText');
+      const toast = document.getElementById('toast');
+      const barEn = document.getElementById('barEn');
+      const barMu = document.getElementById('barMu');
+      const statNet = document.getElementById('statNet');
+      const statLeaked = document.getElementById('statLeaked');
+      const statDefended = document.getElementById('statDefended');
+      const percentCaption = document.getElementById('percentCaption');
+      const logList = document.getElementById('logList');
+      const resetModal = document.getElementById('resetModal');
+      const resetModalDesc = document.getElementById('resetModalDesc');
 
-      // SVG 포대 1개 요소 생성
-      function createSackSvg(x, y, animatePop = false) {
-        const ns = 'http://www.w3.org/2000/svg';
-        const g = document.createElementNS(ns, 'g');
-        g.setAttribute('transform', `translate(${x}, ${y})`);
-
-        const inner = document.createElementNS(ns, 'g');
-        if (animatePop) inner.classList.add('sack-pop');
-
-        // 포대 몸통
-        const body = document.createElementNS(ns, 'path');
-        body.setAttribute('d', 'M-15 12 C-17 -2, -11 -10, -5 -12 L5 -12 C11 -10, 17 -2, 15 12 C14 18, -14 18, -15 12 Z');
-        body.setAttribute('fill', 'url(#sackGrad)');
-        body.setAttribute('stroke', '#9C6226');
-        body.setAttribute('stroke-width', '1.4');
-
-        // 포대 윗주름
-        const top = document.createElementNS(ns, 'path');
-        top.setAttribute('d', 'M-7 -12 L-9 -19 Q0 -22 9 -19 L7 -12 Z');
-        top.setAttribute('fill', '#E5AC5B');
-        top.setAttribute('stroke', '#9C6226');
-        top.setAttribute('stroke-width', '1.3');
-
-        // 묶은 끈
-        const tie = document.createElementNS(ns, 'path');
-        tie.setAttribute('d', 'M-6 -12 Q0 -9 6 -12');
-        tie.setAttribute('fill', 'none');
-        tie.setAttribute('stroke', '#75491E');
-        tie.setAttribute('stroke-width', '2.2');
-        tie.setAttribute('stroke-linecap', 'round');
-
-        // 포대 앞 작은 도토리 마크
-        const nut = document.createElementNS(ns, 'circle');
-        nut.setAttribute('cx', '0');
-        nut.setAttribute('cy', '3');
-        nut.setAttribute('r', '3.8');
-        nut.setAttribute('fill', '#8A5424');
-        nut.setAttribute('opacity', '0.75');
-
-        const cap = document.createElementNS(ns, 'path');
-        cap.setAttribute('d', 'M-4.3 1.5 Q0 -2.5 4.3 1.5 Z');
-        cap.setAttribute('fill', '#5A3415');
-        cap.setAttribute('opacity', '0.85');
-
-        inner.appendChild(body);
-        inner.appendChild(top);
-        inner.appendChild(tie);
-        inner.appendChild(nut);
-        inner.appendChild(cap);
-        g.appendChild(inner);
-        return g;
-      }
-
-      // 포대가 쌓일 좌표 계산 (피라미드/선반 형태로 아늑하게 최대 20개 시각 표시)
-      function getSackPosition(index) {
-        const cols = 6;
-        const row = Math.floor(index / cols);
-        const col = index % cols;
-        // row가 올라갈수록 살짝 안쪽으로 모아 자연스럽게 쌓이는 느낌
-        const xBase = 148 + col * 38 + (row % 2 === 1 ? 12 : 0);
-        const yBase = 230 - row * 31;
-        return { x: xBase, y: yBase };
-      }
-
-      // 굴 안의 포대 렌더링
-      function renderSacks(animateLast = false) {
-        const container = document.getElementById('sacksContainer');
-        container.innerHTML = '';
-        const { net } = getCurrentStats();
-        const visibleCount = Math.min(net, 24);
-
-        for (let i = 0; i < visibleCount; i++) {
-          const pos = getSackPosition(i);
-          const sack = createSackSvg(pos.x, pos.y, animateLast && i === visibleCount - 1);
-          container.appendChild(sack);
-        }
-
-        // 24개 초과 시 귀여운 +N 배지 표시
-        if (net > 24) {
-          const ns = 'http://www.w3.org/2000/svg';
-          const badge = document.createElementNS(ns, 'text');
-          badge.setAttribute('x', '145');
-          badge.setAttribute('y', '132');
-          badge.setAttribute('font-size', '12');
-          badge.setAttribute('font-weight', '800');
-          badge.setAttribute('fill', '#FCE5A2');
-          badge.textContent = `+${net - 24} 포대 더 있음!`;
-          container.appendChild(badge);
-        }
-      }
-
-      // 유출 애니메이션 실행
-      function playSpillAnimation(prevNet) {
-        const card = document.getElementById('burrowCard');
-        card.classList.remove('burrow-shake');
-        void card.offsetWidth; // 리플로우로 재실행 유도
-        card.classList.add('burrow-shake');
-
-        const spillContainer = document.getElementById('spillContainer');
-        const idx = Math.max(0, Math.min(prevNet - 1, 23));
-        const pos = getSackPosition(idx);
-        const flyingSack = createSackSvg(pos.x, pos.y, false);
-        flyingSack.firstChild.classList.add('sack-roll-out');
-        spillContainer.appendChild(flyingSack);
-
-        setTimeout(() => {
-          flyingSack.remove();
-        }, 700);
-      }
-
-      // 다람쥐 점프 & 유혹 방어 이펙트
-      function playSquirrelBounce() {
-        const sq = document.getElementById('squirrelGroup');
-        sq.classList.remove('squirrel-bounce');
-        void sq.offsetWidth;
-        sq.classList.add('squirrel-bounce');
-      }
-
-      function playShieldEffect() {
-        const shield = document.getElementById('shieldEffect');
-        shield.classList.remove('shield-active');
-        void shield.offsetWidth;
-        shield.classList.add('shield-active');
-      }
-
-      // 상단 플로팅 토스트 메시지
-      function showToast(text, tone = 'green') {
-        const toast = document.getElementById('floatingToast');
-        toast.textContent = text;
-        toast.className = 'absolute left-1/2 top-12 z-20 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-md whitespace-nowrap toast-float ';
-        if (tone === 'amber') {
-          toast.className += 'bg-[#D68B3A] text-white';
-        } else if (tone === 'red') {
-          toast.className += 'bg-[#C25C4A] text-white';
+      function showToast(message, tone = 'neutral') {
+        toast.textContent = message;
+        let cls = 'absolute left-1/2 top-3 z-20 px-3 py-1 rounded-[5px] text-[11.5px] font-medium border shadow-sm whitespace-nowrap pointer-events-none toast-active ';
+        if (tone === 'red') {
+          cls += 'bg-[#FDF2F2] border-[#D44C47]/40 text-[#D44C47]';
+        } else if (tone === 'green') {
+          cls += 'bg-[#F1F8F6] border-[#0F7B6C]/40 text-[#0F7B6C]';
+        } else if (tone === 'blue') {
+          cls += 'bg-[#EEF5FC] border-[#2383E2]/35 text-[#2383E2]';
         } else {
-          toast.className += 'bg-[#5E7858] text-white';
+          cls += 'bg-white border-[#E9E9E7] text-[#37352F]';
         }
+        toast.className = cls;
 
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           toast.classList.add('hidden');
-        }, 1500);
+        }, 1820);
       }
 
-      // 최근 기록 로그 추가
-      function pushLog(type, label, tabKey) {
+      function pushLog(type, action, text) {
         state.logs.unshift({
           time: getTimeStamp(),
           type,
-          label,
-          tab: tabKey
+          action,
+          text
         });
-        if (state.logs.length > 30) {
-          state.logs = state.logs.slice(0, 30);
+        if (state.logs.length > 25) state.logs = state.logs.slice(0, 25);
+      }
+
+      function getFilteredBoxes() {
+        if (state.activeTab === 'all') return state.boxes;
+        return state.boxes.filter((b) => b.type === state.activeTab);
+      }
+
+      function countByType(type) {
+        return state.boxes.filter((b) => b.type === type).length;
+      }
+
+      // 선반 좌표 계산: 아래층(행 0)부터 왼쪽 → 오른쪽으로 정돈되게 채움
+      function getShelfSlotCoords(index) {
+        const cols = 6;
+        const cellW = 236 / 6; // ~39.33
+        const cellH = 41;
+        const row = Math.floor(index / cols); // 0(바닥) ~ 3(최상단)
+        const col = index % cols;
+        const x = 200 + col * cellW + 5;
+        const y = 206 - (row + 1) * cellH + 8;
+        return { x, y, w: cellW - 10, h: cellH - 12 };
+      }
+
+      function createBoxSvgElement(index, type, animateEnter = false, isLeakTint = false) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const { x, y, w, h } = getShelfSlotCoords(index);
+        const meta = CAT_META[type];
+
+        const g = document.createElementNS(ns, 'g');
+        if (animateEnter) g.classList.add('box-enter');
+
+        // 둥근 수납 박스 본체
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', x.toFixed(1));
+        rect.setAttribute('y', y.toFixed(1));
+        rect.setAttribute('width', w.toFixed(1));
+        rect.setAttribute('height', h.toFixed(1));
+        rect.setAttribute('rx', '4');
+        rect.setAttribute('fill', isLeakTint ? '#D44C47' : meta.fill);
+        rect.setAttribute('stroke', isLeakTint ? '#B53833' : meta.stroke);
+        rect.setAttribute('stroke-width', '0.8');
+
+        // 미니멀 상자 뚜껑/손잡이 라인
+        const handle = document.createElementNS(ns, 'line');
+        handle.setAttribute('x1', (x + w * 0.28).toFixed(1));
+        handle.setAttribute('y1', (y + 5.5).toFixed(1));
+        handle.setAttribute('x2', (x + w * 0.72).toFixed(1));
+        handle.setAttribute('y2', (y + 5.5).toFixed(1));
+        handle.setAttribute('stroke', '#FFFFFF');
+        handle.setAttribute('stroke-opacity', '0.45');
+        handle.setAttribute('stroke-width', '1.4');
+        handle.setAttribute('stroke-linecap', 'round');
+
+        // 카테고리 아이콘 (Aa / ♪)
+        const text = document.createElementNS(ns, 'text');
+        text.setAttribute('x', (x + w / 2).toFixed(1));
+        text.setAttribute('y', (y + h * 0.68).toFixed(1));
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', type === 'music' ? '11.5' : '9.5');
+        text.setAttribute('font-weight', '600');
+        text.setAttribute('fill', '#FFFFFF');
+        text.textContent = meta.symbol;
+
+        g.appendChild(rect);
+        g.appendChild(handle);
+        g.appendChild(text);
+        return g;
+      }
+
+      function renderShelf(animateLast = false) {
+        boxesLayer.innerHTML = '';
+        const list = getFilteredBoxes();
+        const visible = list.slice(0, MAX_VISIBLE_SHELF_SLOTS);
+
+        visible.forEach((box, idx) => {
+          const isLast = animateLast && idx === visible.length - 1;
+          boxesLayer.appendChild(createBoxSvgElement(idx, box.type, isLast, false));
+        });
+
+        if (list.length > MAX_VISIBLE_SHELF_SLOTS) {
+          const ns = 'http://www.w3.org/2000/svg';
+          const extra = document.createElementNS(ns, 'text');
+          extra.setAttribute('x', '436');
+          extra.setAttribute('y', '34');
+          extra.setAttribute('text-anchor', 'end');
+          extra.setAttribute('font-size', '9.5');
+          extra.setAttribute('font-weight', '600');
+          extra.setAttribute('fill', '#37352F');
+          extra.textContent = `+${list.length - MAX_VISIBLE_SHELF_SLOTS} 추가 보관됨`;
+          boxesLayer.appendChild(extra);
         }
       }
 
-      // 전체 UI 렌더링
-      function render(animateLastSack = false) {
-        document.getElementById('todayLabel').textContent = getTodayDisplay();
-        document.getElementById('goalValue').textContent = `${state.goal}포대`;
+      function triggerShieldPulse() {
+        shieldPulseGroup.classList.remove('shield-pulse');
+        void shieldPulseGroup.offsetWidth;
+        shieldPulseGroup.classList.add('shield-pulse');
+      }
 
-        // 탭 스타일 갱신
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          const isActive = btn.dataset.tab === state.activeTab;
-          if (isActive) {
-            btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#FFFDF9] text-[#3D352E] shadow-sm border border-[#E5DACB]';
-          } else {
-            btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-[#8A7968] hover:text-[#3D352E] border border-transparent';
+      function triggerApartmentShake() {
+        apartmentCard.classList.remove('apt-shake');
+        void apartmentCard.offsetWidth;
+        apartmentCard.classList.add('apt-shake');
+      }
+
+      // 액션: 박스 추가
+      function addBox(type) {
+        state.boxes.push({ type, time: getTimeStamp() });
+        const meta = CAT_META[type];
+        pushLog(type, 'add', `${meta.label} 박스 1개 저장`);
+        saveState();
+        render(true);
+        showToast(`${meta.label} (${meta.symbol}) +1 선반에 정리되었습니다.`, type === 'english' ? 'blue' : 'neutral');
+      }
+
+      // 액션: 유출 (-1)
+      function leakBox() {
+        if (isAnimatingLeak) return;
+        const filterType = state.activeTab === 'all' ? null : state.activeTab;
+
+        let removeIdx = -1;
+        for (let i = state.boxes.length - 1; i >= 0; i--) {
+          if (!filterType || state.boxes[i].type === filterType) {
+            removeIdx = i;
+            break;
           }
+        }
+
+        triggerApartmentShake();
+
+        if (removeIdx === -1) {
+          state.leaked += 1;
+          pushLog(filterType || 'all', 'leak', '유출 발생 (비어있음)');
+          saveState();
+          render(false);
+          showToast('선반에 반출할 박스가 없습니다.', 'red');
+          return;
+        }
+
+        const removedBox = state.boxes[removeIdx];
+        const visibleList = getFilteredBoxes();
+        const visualSlotIdx = Math.min(visibleList.length - 1, MAX_VISIBLE_SHELF_SLOTS - 1);
+
+        // 붉은 틴트 반출 모션
+        isAnimatingLeak = true;
+        const ghost = createBoxSvgElement(visualSlotIdx, removedBox.type, false, true);
+        ghost.classList.add('box-leak');
+        leakLayer.appendChild(ghost);
+
+        state.boxes.splice(removeIdx, 1);
+        state.leaked += 1;
+        pushLog(removedBox.type, 'leak', `${CAT_META[removedBox.type].label} 박스 1개 반출`);
+        saveState();
+        render(false);
+        showToast('유혹에 흔들려 1개가 반출되었습니다', 'red');
+
+        setTimeout(() => {
+          ghost.remove();
+          isAnimatingLeak = false;
+        }, 340);
+      }
+
+      // 액션: 유혹 방어
+      function defendTemptation() {
+        state.defended += 1;
+        pushLog(state.activeTab, 'defend', '유혹 방어 성공');
+        saveState();
+        render(false);
+        triggerShieldPulse();
+        const msg = DEFEND_TOASTS[Math.floor(Math.random() * DEFEND_TOASTS.length)];
+        showToast(msg, 'green');
+      }
+
+      function render(animateLastBox = false) {
+        dateSubtitle.textContent = getTodayDisplay();
+        goalValue.textContent = state.goal;
+
+        const enCount = countByType('english');
+        const muCount = countByType('music');
+        legendEn.textContent = enCount;
+        legendMu.textContent = muCount;
+
+        // 필터 탭 활성화 스타일
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = active
+            ? 'tab-btn flex-1 sm:flex-none px-3 py-1 rounded-[4px] text-[12px] font-semibold bg-white text-[#37352F] shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-all'
+            : 'tab-btn flex-1 sm:flex-none px-3 py-1 rounded-[4px] text-[12px] font-medium text-[#787774] hover:text-[#37352F] transition-all';
         });
 
-        const stats = getCurrentStats();
-        const percent = state.goal > 0 ? Math.min(100, Math.round((stats.net / state.goal) * 100)) : 0;
+        const visibleBoxes = getFilteredBoxes();
+        const net = visibleBoxes.length;
+        const pct = state.goal > 0 ? Math.min(100, Math.round((net / state.goal) * 100)) : 0;
 
-        // 지표 카드
-        document.getElementById('statNet').textContent = stats.net;
-        document.getElementById('statNetSub').textContent = `채움 ${stats.added}개`;
-        document.getElementById('statSpilled').textContent = stats.spilled;
-        document.getElementById('statDefended').textContent = stats.defended;
+        // 진행 바
+        if (state.activeTab === 'all') {
+          const enPct = state.goal > 0 ? Math.min(100, (enCount / state.goal) * 100) : 0;
+          const muPct = state.goal > 0 ? Math.min(100 - enPct, (muCount / state.goal) * 100) : 0;
+          barEn.style.width = `${enPct}%`;
+          barMu.style.width = `${muPct}%`;
+        } else if (state.activeTab === 'english') {
+          barEn.style.width = `${pct}%`;
+          barMu.style.width = '0%';
+        } else {
+          barEn.style.width = '0%';
+          barMu.style.width = `${pct}%`;
+        }
 
-        // 집중 시간 (25분 * 순보관)
-        document.getElementById('focusMinutesText').textContent = `${stats.net * 25}분`;
+        // 카운터 및 캡션
+        statNet.textContent = net;
+        statLeaked.textContent = state.leaked;
+        statDefended.textContent = state.defended;
+        percentCaption.textContent = `달성률 ${pct}%`;
+        svgStatusText.textContent = `${net} / ${state.goal} 저장됨 (${pct}%)`;
 
-        // 진행 바 & 굴 내부 배지
-        document.getElementById('progressCategoryLabel').textContent = `${TAB_LABELS[state.activeTab]} 목표 달성률`;
-        document.getElementById('progressPercentText').textContent = `${percent}% (${stats.net} / ${state.goal}포대)`;
-        document.getElementById('progressBarFill').style.width = `${percent}%`;
-        document.getElementById('burrowStatusText').textContent = `저장률 ${percent}% · ${stats.net}/${state.goal}`;
+        // 선반 렌더링
+        renderShelf(animateLastBox);
 
-        // 포대 시각화
-        renderSacks(animateLastSack);
-
-        // 최근 기록 로그 (현재 탭 필터링 후 최대 5개)
-        const logList = document.getElementById('logList');
-        const filteredLogs = (state.activeTab === 'all'
-          ? state.logs
-          : state.logs.filter((l) => l.tab === state.activeTab)
-        ).slice(0, 5);
-
+        // 최근 로그 (최대 5개)
+        const recent = state.logs.slice(0, 5);
         logList.innerHTML = '';
-        if (filteredLogs.length === 0) {
+
+        if (recent.length === 0) {
           const empty = document.createElement('li');
-          empty.className = 'text-xs text-[#9E8D7C] text-center py-3 bg-[#FAF6F0] rounded-2xl border border-dashed border-[#E7DCCD]';
-          empty.textContent = '아직 오늘의 기록이 없어요. 첫 열매 포대를 채워볼까요?';
+          empty.className = 'text-[11.5px] text-[#787774] bg-[#F7F7F5] border border-[#E9E9E7] rounded-[6px] px-3 py-2 text-center';
+          empty.textContent = '아직 오늘의 기록이 없습니다.';
           logList.appendChild(empty);
         } else {
-          filteredLogs.forEach((item) => {
+          recent.forEach((entry) => {
             const li = document.createElement('li');
-            li.className = 'flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE6DA]';
+            li.className = 'flex items-center justify-between text-[11.5px] px-2.5 py-1.5 rounded-[5px] bg-[#F7F7F5] border border-[#E9E9E7]';
 
-            const badgeColor = item.type === 'add'
-              ? 'text-[#B8732C]'
-              : item.type === 'spill'
-              ? 'text-[#C25C4A]'
-              : 'text-[#4E7446]';
+            let badgeText = '전체';
+            let badgeCls = 'bg-white text-[#787774] border border-[#E9E9E7]';
+            if (entry.type === 'english') {
+              badgeText = 'Aa 영어';
+              badgeCls = 'bg-[#EEF5FC] text-[#2383E2]';
+            } else if (entry.type === 'music') {
+              badgeText = '♪ 음악/AI';
+              badgeCls = 'bg-[#EFEFED] text-[#37352F]';
+            }
 
-            const icon = item.type === 'add' ? '🎒' : item.type === 'spill' ? '💨' : '🛡️';
-            const catTag = item.tab === 'english' ? '영어' : item.tab === 'music' ? '음악/AI' : '전체';
+            let textCls = 'text-[#37352F]';
+            if (entry.action === 'leak') textCls = 'text-[#D44C47]';
+            if (entry.action === 'defend') textCls = 'text-[#0F7B6C]';
 
             li.innerHTML = `
               <div class="flex items-center gap-2 min-w-0">
-                <span aria-hidden="true">${icon}</span>
-                <span class="font-bold ${badgeColor} truncate">${item.label}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-[#EFE7DC] text-[#7D6D5E] font-semibold shrink-0">${catTag}</span>
+                <span class="text-[10.5px] text-[#787774] tabular-nums shrink-0">${entry.time}</span>
+                <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-[3px] shrink-0 ${badgeCls}">${badgeText}</span>
+                <span class="font-medium ${textCls} truncate">${entry.text}</span>
               </div>
-              <span class="text-[11px] text-[#9A8978] font-medium shrink-0 ml-2">${item.time}</span>
             `;
             logList.appendChild(li);
           });
         }
       }
 
-      // 액션 대상 카테고리 키 반환 ('all'일 때는 'general'에 저장)
-      function getTargetBucket() {
-        return state.activeTab === 'all' ? 'general' : state.activeTab;
-      }
-
-      // 이벤트 바인딩: 카테고리 탭
+      // 이벤트 연결
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.tab;
@@ -784,7 +843,6 @@
         });
       });
 
-      // 이벤트 바인딩: 목표 +/-
       document.getElementById('goalMinusBtn').addEventListener('click', () => {
         if (state.goal > 1) {
           state.goal -= 1;
@@ -792,68 +850,26 @@
           render(false);
         }
       });
+
       document.getElementById('goalPlusBtn').addEventListener('click', () => {
-        if (state.goal < 30) {
+        if (state.goal < 40) {
           state.goal += 1;
           saveState();
           render(false);
         }
       });
 
-      // 이벤트 바인딩: +1 포대 채우기
-      document.getElementById('addSackBtn').addEventListener('click', () => {
-        const bucket = getTargetBucket();
-        state.categories[bucket].added += 1;
-        pushLog('+1 포대 채움 (25분 집중)', '+1 포대 채움', bucket);
-        saveState();
-        render(true);
-        playSquirrelBounce();
-        showToast('포대 +1! 굴이 든든해졌어 🌰', 'amber');
-      });
+      document.getElementById('addEnBtn').addEventListener('click', () => addBox('english'));
+      document.getElementById('addMuBtn').addEventListener('click', () => addBox('music'));
+      document.getElementById('leakBtn').addEventListener('click', leakBox);
+      document.getElementById('defendBtn').addEventListener('click', defendTemptation);
 
-      // 이벤트 바인딩: -1 유출됨
-      document.getElementById('spillSackBtn').addEventListener('click', () => {
-        const prevNet = getCurrentStats().net;
-        const bucket = getTargetBucket();
-
-        if (prevNet <= 0) {
-          // 굴이 비어 있어도 유출 시도는 기록
-          state.categories[bucket].spilled += 1;
-          pushLog('spill', '유출됨 (굴이 비어있음)', bucket);
-          saveState();
-          render(false);
-          playSpillAnimation(1);
-          showToast('앗, 굴이 비어있어! 유혹 주의 💨', 'red');
-          return;
-        }
-
-        state.categories[bucket].spilled += 1;
-        pushLog('spill', '-1 포대 유출됨', bucket);
-        saveState();
-        render(false);
-        playSpillAnimation(prevNet);
-        showToast('아까워! 열매가 굴러떨어졌어 💨', 'red');
-      });
-
-      // 이벤트 바인딩: 유혹 방어!
-      document.getElementById('defendBtn').addEventListener('click', () => {
-        const bucket = getTargetBucket();
-        state.categories[bucket].defended += 1;
-        pushLog('defend', '유혹 방어 성공!', bucket);
-        saveState();
-        render(false);
-        playShieldEffect();
-        playSquirrelBounce();
-        const msg = DEFEND_MESSAGES[Math.floor(Math.random() * DEFEND_MESSAGES.length)];
-        showToast(msg, 'green');
-      });
-
-      // 이벤트 바인딩: 초기화 모달
-      const resetModal = document.getElementById('resetModal');
+      // 초기화 모달
       document.getElementById('resetBtn').addEventListener('click', () => {
-        const label = TAB_LABELS[state.activeTab];
-        document.getElementById('resetModalDesc').textContent =
-          `현재 '${label}' 탭의 포대·유출·방어 기록이 모두 초기화됩니다.`;
+        resetModalDesc.textContent =
+          state.activeTab === 'all'
+            ? '오늘 선반의 모든 박스와 유출·방어 기록이 삭제됩니다.'
+            : `'${CAT_META[state.activeTab].label}' 박스 기록만 선반에서 비웁니다.`;
         resetModal.classList.remove('hidden');
       });
 
@@ -863,30 +879,27 @@
 
       document.getElementById('confirmResetBtn').addEventListener('click', () => {
         if (state.activeTab === 'all') {
-          state.categories = {
-            english: { added: 0, spilled: 0, defended: 0 },
-            music: { added: 0, spilled: 0, defended: 0 },
-            general: { added: 0, spilled: 0, defended: 0 }
-          };
+          state.boxes = [];
+          state.leaked = 0;
+          state.defended = 0;
           state.logs = [];
         } else {
-          state.categories[state.activeTab] = { added: 0, spilled: 0, defended: 0 };
-          state.logs = state.logs.filter((l) => l.tab !== state.activeTab);
+          state.boxes = state.boxes.filter((b) => b.type !== state.activeTab);
+          state.logs = state.logs.filter((l) => l.type !== state.activeTab);
         }
         saveState();
         render(false);
         resetModal.classList.add('hidden');
-        showToast('오늘 기록을 깔끔하게 비웠어', 'green');
+        showToast('오늘 기록이 초기화되었습니다.', 'neutral');
       });
 
-      // 모달 바깥 영역 클릭 시 닫기
       resetModal.addEventListener('click', (e) => {
         if (e.target === resetModal) resetModal.classList.add('hidden');
       });
 
-      // 초기 렌더링
       render(false);
     })();
   </script>
 </body>
 </html>
+```
